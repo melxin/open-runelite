@@ -28,6 +28,8 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.inject.Provides;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import net.runelite.api.Client;
 import net.runelite.api.FriendsChatRank;
 import static net.runelite.api.FriendsChatRank.UNRANKED;
@@ -58,7 +60,13 @@ import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.game.ChatIconManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.openrl.api.events.Draw;
+import net.runelite.client.plugins.openrl.api.game.Game;
+import net.runelite.client.plugins.openrl.api.rs2.providers.entities.RS2Players;
+import net.runelite.client.plugins.openrl.api.rs2.providers.widgets.friends.RS2Friends;
+import net.runelite.client.plugins.openrl.api.rs2.wrappers.RS2Player;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.OverlayUtil;
 import net.runelite.client.util.ColorUtil;
 
 @PluginDescriptor(
@@ -303,5 +311,65 @@ public class PlayerIndicatorsPlugin extends Plugin
 			}
 		}
 		return null;
+	}
+
+	@Subscribe
+	protected void onDraw(Draw event)
+	{
+		if (!config.drawOfflineFriends() || !Game.isLoggedIn())
+		{
+			return;
+		}
+
+		final RS2Player localPlayer;
+		try
+		{
+			localPlayer = RS2Players.getLocal();
+		}
+		catch (IllegalStateException e)
+		{
+			return;
+		}
+
+		if (localPlayer == null)
+		{
+			return;
+		}
+
+		final String localPlayerName = localPlayer.getName();
+		if (localPlayerName == null)
+		{
+			return;
+		}
+
+		final Graphics2D g2d = (Graphics2D) event.getGraphics();
+
+		for (RS2Player player : RS2Players.getAll())
+		{
+			if (player == null)
+			{
+				continue;
+			}
+
+			String playerName = player.getName();
+			if (playerName == null)
+			{
+				continue;
+			}
+
+			if (playerName.equals(localPlayerName))
+			{
+				continue;
+			}
+
+			if (RS2Friends.isAdded(playerName) && !RS2Friends.isOnline(playerName))
+			{
+				net.runelite.api.Point minimapLocation = player.getMinimapLocation();
+				if (minimapLocation != null)
+				{
+					OverlayUtil.renderMinimapLocation(g2d, minimapLocation, Color.GREEN);
+				}
+			}
+		}
 	}
 }

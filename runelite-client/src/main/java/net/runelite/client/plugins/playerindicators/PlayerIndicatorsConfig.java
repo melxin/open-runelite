@@ -252,6 +252,17 @@ public interface PlayerIndicatorsConfig extends Config
 
 	@ConfigItem(
 		position = 13,
+		keyName = "drawOfflineFriends",
+		name = "Draw offline friends",
+		description = "Configures whether or not friends with private chat off should be drawn."
+	)
+	default boolean drawOfflineFriends()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		position = 14,
 		keyName = "colorPlayerMenu",
 		name = "Colorize player menu",
 		description = "Color right-click menu for players."
@@ -262,7 +273,7 @@ public interface PlayerIndicatorsConfig extends Config
 	}
 
 	@ConfigItem(
-		position = 14,
+		position = 15,
 		keyName = "clanMenuIcons",
 		name = "Show friends chat ranks",
 		description = "Add friends chat rank to right-click menu and next to player names."
@@ -273,7 +284,7 @@ public interface PlayerIndicatorsConfig extends Config
 	}
 
 	@ConfigItem(
-		position = 15,
+		position = 16,
 		keyName = "clanchatMenuIcons",
 		name = "Show clan chat ranks",
 		description = "Add clan chat rank to right-click menu and next to player names."

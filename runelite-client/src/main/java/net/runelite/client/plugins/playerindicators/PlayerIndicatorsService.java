@@ -45,6 +45,7 @@ import net.runelite.api.clan.ClanTitle;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.party.PartyService;
+import net.runelite.client.plugins.openrl.api.rs2.providers.widgets.friends.RS2Friends;
 import net.runelite.client.util.Text;
 
 @Singleton
@@ -112,7 +113,11 @@ class PlayerIndicatorsService
 		{
 			color = config.getPartyMemberColor();
 		}
-		else if (player.isFriend() && isEnabled.test(config.highlightFriends()))
+		else if ((config.drawOfflineFriends()
+				&& RS2Friends.isAdded(player.getName())
+				&& !RS2Friends.isOnline(player.getName())
+				|| player.isFriend())
+				&& isEnabled.test(config.highlightFriends()))
 		{
 			color = config.getFriendColor();
 		}

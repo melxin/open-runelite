@@ -141,7 +141,8 @@ public class ClientUI
 	private final Provider<ClientToolbarPanel> toolbarPanel;
 	private boolean withTitleBar;
 
-	private ContainableFrame frame;
+	@Getter
+	private static ContainableFrame frame;
 	private JPanel content;
 	private ClientPanel clientPanel;
 	private Dimension lastClientSize;
@@ -182,7 +183,8 @@ public class ClientUI
 		this.clientThreadProvider = clientThreadProvider;
 		this.eventBus = eventBus;
 		this.safeMode = safeMode;
-		this.title = title + (safeMode ? " (safe mode)" : "");
+		//this.title = title + (safeMode ? " (safe mode)" : "");
+		this.title = title + (safeMode ? " (safe mode)" : "") + (System.getProperty("socksProxyHost") != null && System.getProperty("socksProxyPort") != null ? String.format(" (%s)", System.getProperty("socksProxyHost") + ":" + System.getProperty("socksProxyPort")) : "");
 		this.sidebar = sidebar;
 		this.toolbarPanel = toolbarPanel;
 
